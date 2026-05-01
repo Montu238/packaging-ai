@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Document - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .export-container {
+            max-width: 900px;
+            margin: 2rem auto;
+        }
+        
+        .format-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .format-card {
+            background-color: var(--bg-primary);
+            border: 3px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            text-align: center;
+        }
+        
+        .format-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .format-card.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .format-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .format-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .format-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .format-features {
+            text-align: left;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+        
+        .format-features li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .options-section {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .options-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background-color: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+        }
+        
+        .option-item:hover {
+            background-color: var(--bg-tertiary);
+        }
+        
+        .option-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .option-label {
+            flex: 1;
+        }
+        
+        .option-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 0.125rem;
+        }
+        
+        .option-description {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+        
+        .preview-section {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .preview-box {
+            background-color: var(--bg-secondary);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .preview-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .file-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-light);
+        }
+        
+        .file-info-item {
+            text-align: center;
+        }
+        
+        .file-info-label {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .file-info-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .export-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .format-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .export-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Export Document</h1>
+                <p class="page-subtitle">Choose export format and options</p>
+            </div>
+            
+            <div class="export-container">
+                <!-- Format Selection -->
+                <div class="format-options">
+                    <div class="format-card selected" data-format="docx">
+                        <div class="format-icon">📝</div>
+                        <div class="format-name">Microsoft Word</div>
+                        <div class="format-description">Editable document format (.docx)</div>
+                        <ul class="format-features">
+                            <li>✓ Fully editable</li>
+                            <li>✓ Maintains formatting</li>
+                            <li>✓ Track changes supported</li>
+                            <li>✓ Comments preserved</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="format-card" data-format="pdf">
+                        <div class="format-icon">📄</div>
+                        <div class="format-name">Adobe PDF</div>
+                        <div class="format-description">Read-only document format (.pdf)</div>
+                        <ul class="format-features">
+                            <li>✓ Universal compatibility</li>
+                            <li>✓ Fixed layout</li>
+                            <li>✓ Secure and archived</li>
+                            <li>✓ Print-ready</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Export Options -->
+                <div class="options-section">
+                    <div class="options-title">Export Options</div>
+                    
+                    <label class="option-item">
+                        <input type="checkbox" id="optionTrackChanges" checked>
+                        <div class="option-label">
+                            <span class="option-name">Include Track Changes</span>
+                            <span class="option-description">Show all edits and modifications made during review</span>
+                        </div>
+                    </label>
+                    
+                    <label class="option-item">
+                        <input type="checkbox" id="optionComments" checked>
+                        <div class="option-label">
+                            <span class="option-name">Include Comments</span>
+                            <span class="option-description">Include all reviewer comments and notes</span>
+                        </div>
+                    </label>
+                    
+                    <label class="option-item">
+                        <input type="checkbox" id="optionMetadata" checked>
+                        <div class="option-label">
+                            <span class="option-name">Include Traceability Metadata</span>
+                            <span class="option-description">Embed source data references and traceability information</span>
+                        </div>
+                    </label>
+                    
+                    <label class="option-item">
+                        <input type="checkbox" id="optionReferences">
+                        <div class="option-label">
+                            <span class="option-name">Include Source Data References</span>
+                            <span class="option-description">Attach or link to original source documents</span>
+                        </div>
+                    </label>
+                    
+                    <label class="option-item">
+                        <input type="checkbox" id="optionWatermark">
+                        <div class="option-label">
+                            <span class="option-name">Add "DRAFT" Watermark</span>
+                            <span class="option-description">Mark document as draft version</span>
+                        </div>
+                    </label>
+                </div>
+                
+                <!-- Preview Section -->
+                <div class="preview-section">
+                    <div class="options-title">Document Preview</div>
+                    <div class="preview-box">
+                        <div class="preview-icon">📋</div>
+                        <h3 style="color: var(--text-primary); margin-bottom: 0.5rem;">Design Verification Protocol - Product XYZ</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.875rem;">Ready to export</p>
+                        
+                        <div class="file-info">
+                            <div class="file-info-item">
+                                <div class="file-info-label">Format</div>
+                                <div class="file-info-value" id="selectedFormat">Word (.docx)</div>
+                            </div>
+                            <div class="file-info-item">
+                                <div class="file-info-label">Pages</div>
+                                <div class="file-info-value">42</div>
+                            </div>
+                            <div class="file-info-item">
+                                <div class="file-info-label">Est. Size</div>
+                                <div class="file-info-value">2.8 MB</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="export-actions">
+                    <button class="btn btn-outline" onclick="window.history.back()">← Cancel</button>
+                    <button class="btn btn-secondary" onclick="previewDocument()">👁️ Preview Document</button>
+                    <button class="btn btn-primary btn-lg" onclick="exportDocument()">📥 Download Document</button>
+                </div>
+                
+                <!-- Alternative Actions -->
+                <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-light);">
+                    <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1rem;">
+                        Or save to repository
+                    </p>
+                    <button class="btn btn-outline" onclick="saveToRepository()">💾 Save to Repository</button>
+                    <button class="btn btn-outline" onclick="sendEmail()">✉️ Email Document</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2025 TechDocs AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+        if (!user.email) {
+            window.location.href = 'com-01-login.html';
+        }
+        
+        // Format selection
+        const formatCards = document.querySelectorAll('.format-card');
+        let selectedFormat = 'docx';
+        
+        formatCards.forEach(card => {
+            card.addEventListener('click', function() {
+                formatCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedFormat = this.dataset.format;
+                
+                const formatName = selectedFormat === 'docx' ? 'Word (.docx)' : 'PDF (.pdf)';
+                document.getElementById('selectedFormat').textContent = formatName;
+            });
+        });
+        
+        function previewDocument() {
+            alert('Opening document preview...\n\nIn production, this would open a preview window showing the formatted document.');
+        }
+        
+        function exportDocument() {
+            const options = {
+                format: selectedFormat,
+                trackChanges: document.getElementById('optionTrackChanges').checked,
+                comments: document.getElementById('optionComments').checked,
+                metadata: document.getElementById('optionMetadata').checked,
+                references: document.getElementById('optionReferences').checked,
+                watermark: document.getElementById('optionWatermark').checked
+            };
+            
+            // Show preparing message
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Preparing...';
+            btn.disabled = true;
+            
+            // Simulate download preparation
+            setTimeout(() => {
+                btn.innerHTML = '✅ Downloaded!';
+                
+                // Show success message
+                alert('Document downloaded successfully!\n\nFormat: ' + selectedFormat.toUpperCase() + '\n\nThe document has been prepared with your selected options.');
+                
+                // Reset button
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }, 2000);
+            }, 1500);
+            
+            console.log('Export options:', options);
+        }
+        
+        function saveToRepository() {
+            if (confirm('Save this document to the repository?\n\nThe document will be saved with version control and complete audit trail.')) {
+                alert('✅ Document saved to repository successfully!\n\nYou can access it from "My Documents" page.');
+                setTimeout(() => {
+                    window.location.href = 'my-documents.html';
+                }, 1000);
+            }
+        }
+        
+        function sendEmail() {
+            const email = prompt('Enter email address to send document:');
+            if (email) {
+                // Basic email validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (emailRegex.test(email)) {
+                    alert('✅ Document will be sent to: ' + email + '\n\nRecipient will receive the document within a few minutes.');
+                } else {
+                    alert('❌ Invalid email address. Please try again.');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

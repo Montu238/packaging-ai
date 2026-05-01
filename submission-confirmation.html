@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submitted for Review - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 2rem;
+        }
+        
+        .confirmation-container {
+            text-align: center;
+            max-width: 600px;
+            padding: 3rem;
+            width: 100%;
+        }
+        
+        .success-animation {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+            position: relative;
+            animation: scaleIn 0.6s ease;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .checkmark-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .checkmark {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            animation: checkmarkPop 0.6s ease 0.3s both;
+        }
+        
+        @keyframes checkmarkPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .ripple {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: ripple 2s ease-out infinite;
+            z-index: 1;
+        }
+        
+        .ripple:nth-child(2) { 
+            animation-delay: 0.6s;
+        }
+        
+        .ripple:nth-child(3) { 
+            animation-delay: 1.2s;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1.6);
+                opacity: 0;
+            }
+        }
+        
+        .confirmation-content {
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .confirmation-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .confirmation-message {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .submission-details {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-white {
+            background: white;
+            color: #667eea;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-size: 1rem;
+        }
+        
+        .btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-outline-white {
+            background: transparent;
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 1rem;
+        }
+        
+        .btn-outline-white:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: white;
+        }
+        
+        .next-steps {
+            margin-top: 3rem;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .next-steps-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .step-item {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .confirmation-title {
+                font-size: 2rem;
+            }
+            
+            .confirmation-message {
+                font-size: 1rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="confirmation-container">
+        <div class="success-animation">
+            <div class="ripple"></div>
+            <div class="ripple"></div>
+            <div class="ripple"></div>
+            <div class="checkmark-circle">
+                <div class="checkmark">✓</div>
+            </div>
+        </div>
+        
+        <div class="confirmation-content">
+            <h1 class="confirmation-title">Successfully Submitted!</h1>
+            <p class="confirmation-message">
+                Your document has been submitted for peer review. The review team will be notified shortly.
+            </p>
+            
+            <div class="submission-details">
+                <div class="detail-item">
+                    <span class="detail-label">Document</span>
+                    <span class="detail-value">Design Verification Protocol</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Submitted By</span>
+                    <span class="detail-value">John Engineer</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Submitted At</span>
+                    <span class="detail-value" id="submittedTime"></span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Reviewers</span>
+                    <span class="detail-value">3 assigned</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Expected Review</span>
+                    <span class="detail-value">3-5 business days</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-white" onclick="window.location.href='pe-01-dashboard.html'">
+                    🏠 Back to Dashboard
+                </button>
+                <button class="btn-outline-white" onclick="window.location.href='pe-16-status-tracker.html'">
+                    📊 Track Status
+                </button>
+            </div>
+            
+            <div class="next-steps">
+                <div class="next-steps-title">📋 What Happens Next?</div>
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div>Reviewers will be notified via email and in-app notification</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div>Each reviewer will examine their assigned sections</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div>You'll receive feedback and comments within 3-5 days</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">4</div>
+                    <div>Address any feedback and resubmit if necessary</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">5</div>
+                    <div>Once approved, document moves to final approval stage</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Set submission time
+        const now = new Date();
+        const timeStr = now.toLocaleString('en-US', { 
+            month: 'short', 
+            day: 'numeric', 
+            year: 'numeric', 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+        document.getElementById('submittedTime').textContent = timeStr;
+    </script>
+</body>
+</html>

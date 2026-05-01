@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generating Document - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .generation-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .generation-main {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .generation-sidebar {
+            position: sticky;
+            top: 100px;
+        }
+        
+        .progress-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            fill: none;
+            stroke: var(--bg-tertiary);
+            stroke-width: 12;
+        }
+        
+        .progress-ring-progress {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .progress-percentage {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .progress-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .current-stage-card {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .stage-icon-large {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1rem;
+            animation: pulse-scale 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-scale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .stage-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stage-description {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .time-remaining {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        
+        .stages-sidebar {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .sidebar-title {
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+        
+        .stage-item-mini {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .stage-item-mini.completed {
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .stage-item-mini.active {
+            background: rgba(37, 99, 235, 0.1);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .stage-item-mini.pending {
+            opacity: 0.4;
+        }
+        
+        .stage-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--text-light);
+            flex-shrink: 0;
+        }
+        
+        .stage-item-mini.completed .stage-dot {
+            background: var(--success-color);
+        }
+        
+        .stage-item-mini.active .stage-dot {
+            background: var(--primary-color);
+            animation: pulse 1.5s infinite;
+        }
+        
+        .stage-name-mini {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 1024px) {
+            .generation-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .generation-sidebar {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">🤖 AI is Generating Your Document</h1>
+                <p class="page-subtitle">Sit back and relax while AI creates your document</p>
+            </div>
+            
+            <div class="generation-layout">
+                <!-- Main Progress Area -->
+                <div class="generation-main">
+                    <div class="progress-circle">
+                        <svg width="200" height="200">
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="progress-ring-circle" cx="100" cy="100" r="90" stroke-width="12"/>
+                            <circle class="progress-ring-progress" id="progressCircle" cx="100" cy="100" r="90" stroke-dasharray="565.48" stroke-dashoffset="565.48"/>
+                        </svg>
+                        <div class="progress-text">
+                            <div class="progress-percentage" id="progressPercentage">0%</div>
+                            <div class="progress-label">Complete</div>
+                        </div>
+                    </div>
+                    
+                    <div class="current-stage-card">
+                        <div class="stage-icon-large" id="stageIcon">📂</div>
+                        <h2 class="stage-title" id="stageTitle">Processing Files</h2>
+                        <p class="stage-description" id="stageDesc">Extracting data from uploaded documents...</p>
+                        <div class="time-remaining">
+                            ⏱️ <span id="timeRemaining">12 seconds</span> remaining
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar with Stages -->
+                <div class="generation-sidebar">
+                    <div class="stages-sidebar">
+                        <div class="sidebar-title">Generation Stages</div>
+                        <div class="stage-item-mini active" id="stage1">
+                            <div class="stage-dot"></div>
+                            <div class="stage-name-mini">Process Files</div>
+                        </div>
+                        <div class="stage-item-mini pending" id="stage2">
+                            <div class="stage-dot"></div>
+                            <div class="stage-name-mini">Extract Data</div>
+                        </div>
+                        <div class="stage-item-mini pending" id="stage3">
+                            <div class="stage-dot"></div>
+                            <div class="stage-name-mini">Apply Template</div>
+                        </div>
+                        <div class="stage-item-mini pending" id="stage4">
+                            <div class="stage-dot"></div>
+                            <div class="stage-name-mini">Generate Content</div>
+                        </div>
+                        <div class="stage-item-mini pending" id="stage5">
+                            <div class="stage-dot"></div>
+                            <div class="stage-name-mini">Validate Standards</div>
+                        </div>
+                        <div class="stage-item-mini pending" id="stage6">
+                            <div class="stage-dot"></div>
+                            <div class="stage-name-mini">Check Traceability</div>
+                        </div>
+                        <div class="stage-item-mini pending" id="stage7">
+                            <div class="stage-dot"></div>
+                            <div class="stage-name-mini">Finalize Document</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        const stages = [
+            {icon: '📂', title: 'Processing Files', desc: 'Extracting data from uploaded documents...'},
+            {icon: '📊', title: 'Extracting Data', desc: 'Analyzing specifications and requirements...'},
+            {icon: '📝', title: 'Applying Template', desc: 'Structuring content according to template...'},
+            {icon: '✨', title: 'Generating Content', desc: 'Creating document sections with AI...'},
+            {icon: '✅', title: 'Validating Standards', desc: 'Ensuring 100% standards accuracy...'},
+            {icon: '🔗', title: 'Checking Traceability', desc: 'Verifying links to source data...'},
+            {icon: '🎯', title: 'Finalizing Document', desc: 'Completing final quality checks...'}
+        ];
+        
+        let currentStage = 0;
+        let progress = 0;
+        const totalDuration = 12; // 12 seconds total (fast generation)
+        const updateInterval = 120; // Update every 120ms for smooth animation
+        const circle = document.getElementById('progressCircle');
+        const radius = 90;
+        const circumference = 2 * Math.PI * radius;
+        
+        function updateProgress() {
+            const interval = setInterval(() => {
+                // Increment progress more smoothly
+                progress += (100 / (totalDuration * 1000 / updateInterval));
+                
+                if (progress > 100) progress = 100;
+                
+                // Update circle
+                const offset = circumference - (progress / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+                
+                // Update percentage
+                document.getElementById('progressPercentage').textContent = Math.floor(progress) + '%';
+                
+                // Update time remaining (matches actual progress)
+                const remaining = Math.ceil((100 - progress) * (totalDuration / 100));
+                document.getElementById('timeRemaining').textContent = remaining + ' seconds';
+                
+                // Update stage based on progress
+                const stageProgress = Math.floor(progress / (100 / stages.length));
+                if (stageProgress !== currentStage && stageProgress < stages.length) {
+                    currentStage = stageProgress;
+                    updateStage();
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    completeGeneration();
+                }
+            }, updateInterval);
+        }
+        
+        function updateStage() {
+            const stage = stages[currentStage];
+            document.getElementById('stageIcon').textContent = stage.icon;
+            document.getElementById('stageTitle').textContent = stage.title;
+            document.getElementById('stageDesc').textContent = stage.desc;
+            
+            // Update sidebar
+            for (let i = 0; i < stages.length; i++) {
+                const item = document.getElementById('stage' + (i + 1));
+                item.classList.remove('active', 'completed', 'pending');
+                if (i < currentStage) {
+                    item.classList.add('completed');
+                } else if (i === currentStage) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.add('pending');
+                }
+            }
+        }
+        
+        function completeGeneration() {
+            document.getElementById('stageIcon').textContent = '🎉';
+            document.getElementById('stageTitle').textContent = 'Generation Complete!';
+            document.getElementById('stageDesc').textContent = 'Your document has been generated successfully';
+            document.getElementById('timeRemaining').textContent = 'Complete';
+            
+            // Mark all as completed
+            for (let i = 1; i <= stages.length; i++) {
+                document.getElementById('stage' + i).classList.remove('active', 'pending');
+                document.getElementById('stage' + i).classList.add('completed');
+            }
+            
+            setTimeout(() => {
+                window.location.href = 'pe-07-review-edit.html';
+            }, 1500);
+        }
+        
+        updateProgress();
+    </script>
+</body>
+</html>

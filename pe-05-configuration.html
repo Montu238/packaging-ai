@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configure Document - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .mode-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-selector.hidden {
+            display: none;
+        }
+        
+        .mode-card {
+            flex: 1;
+            padding: 2rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .mode-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .mode-card.active {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .mode-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .mode-desc {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .config-view {
+            display: none;
+        }
+        
+        .config-view.active {
+            display: block;
+        }
+        
+        .row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .col-12 {
+            grid-column: 1 / -1;
+        }
+        
+        /* Rich Text Editor */
+        .rich-editor {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .editor-toolbar {
+            background: var(--bg-secondary);
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .editor-btn {
+            padding: 0.5rem 0.75rem;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .editor-btn:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary-color);
+        }
+        
+        .editor-content {
+            padding: 1rem;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            background: white;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .editor-content:focus {
+            outline: none;
+        }
+        
+        .editor-content:empty:before {
+            content: attr(data-placeholder);
+            color: var(--text-light);
+        }
+        
+        /* Chat Mode Styles */
+        .chat-container {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            height: 700px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+        
+        .chat-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-secondary);
+        }
+        
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .ai-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .message {
+            display: flex;
+            gap: 1rem;
+            max-width: 85%;
+            animation: messageSlideIn 0.3s ease;
+        }
+        
+        @keyframes messageSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.ai {
+            align-self: flex-start;
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+        
+        .message.user .message-avatar {
+            background: var(--bg-tertiary);
+        }
+        
+        .message-content {
+            background: var(--bg-secondary);
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
+            line-height: 1.6;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .example-inputs {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        .example-inputs strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-light);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .chat-input {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            gap: 1rem;
+            background: var(--bg-secondary);
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 0.9375rem;
+            background: white;
+        }
+        
+        .chat-input input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        .btn-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-icon:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-send {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            color: white;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-send:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="wizard-container">
+                <div class="wizard-steps">
+                    <div class="wizard-step completed"><div class="wizard-step-number">✓</div><div class="wizard-step-label">Document Type</div></div>
+                    <div class="wizard-step completed"><div class="wizard-step-number">✓</div><div class="wizard-step-label">Template</div></div>
+                    <div class="wizard-step completed"><div class="wizard-step-number">✓</div><div class="wizard-step-label">Upload Data</div></div>
+                    <div class="wizard-step active"><div class="wizard-step-number">4</div><div class="wizard-step-label">Configuration</div></div>
+                    <div class="wizard-step"><div class="wizard-step-number">5</div><div class="wizard-step-label">Generate</div></div>
+                </div>
+            </div>
+            
+            <div class="page-header">
+                <h1 class="page-title">Configure Document</h1>
+                <p class="page-subtitle">Choose your preferred configuration method</p>
+            </div>
+            
+            <!-- Mode Selector -->
+            <div class="mode-selector" id="modeSelector">
+                <div class="mode-card active" onclick="selectMode('regular')">
+                    <div class="mode-icon">⚙️</div>
+                    <div class="mode-title">Regular Mode</div>
+                    <div class="mode-desc">Traditional form-based configuration</div>
+                </div>
+                
+                <div class="mode-card" onclick="selectMode('interactive')">
+                    <div class="mode-icon">💬</div>
+                    <div class="mode-title">Interactive Mode</div>
+                    <div class="mode-desc">AI-guided chat-based configuration</div>
+                </div>
+            </div>
+            
+            <!-- Regular Mode -->
+            <div class="config-view active" id="regularMode">
+                <!-- Testing Type -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">🔬 Testing Type</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Select the type of testing</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <select class="form-control form-select" id="testingType" required>
+                                    <option value="">Select testing type</option>
+                                    <option value="shipping-design">Shipping Study / Design Verification</option>
+                                    <option value="stability-aging">Stability Study / Aging</option>
+                                    <option value="process-validation">Process Validation</option>
+                                    <option value="doe">DOE (Design of Experiments)</option>
+                                    <option value="tmv">TMV (Test Method Validation)</option>
+                                    <option value="memo">Memo</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Packaging System -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">📦 Packaging System</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <select class="form-control form-select" id="packagingSystem" required>
+                                    <option value="">Select packaging system</option>
+                                    <option value="tray">Tray</option>
+                                    <option value="pouch">Pouch</option>
+                                    <option value="tube">Tube</option>
+                                    <option value="vial">Vial</option>
+                                    <option value="syringe">Syringe</option>
+                                    <option value="blister">Blister Pack</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sterile Barrier System -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">🛡️ Sterile Barrier System</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <select class="form-control form-select" id="sterileBarrier" required>
+                                    <option value="">Select sterile barrier system</option>
+                                    <option value="single">Single</option>
+                                    <option value="double">Double</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Line -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">🏭 Product Line</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Company specific product line</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <select class="form-control form-select" id="productLine" required>
+                                    <option value="">Select product line</option>
+                                    <option value="a">Product Line A</option>
+                                    <option value="b">Product Line B</option>
+                                    <option value="c">Product Line C</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Internal Requirements (SOPs) -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">📖 Internal Requirements (SOPs)</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Select applicable internal SOPs</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" name="internalReq" value="sop-a">
+                                <span>SOP A</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" name="internalReq" value="sop-b">
+                                <span>SOP B</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--bg-secondary); border-radius: 8px; margin-bottom: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" name="internalReq" value="sop-c">
+                                <span>SOP C</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- External Requirements (Standards) -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 External Requirements (Standards)</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Select all applicable standards</p>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.75rem;">
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s ease;">
+                                <input type="checkbox" name="standards" value="iso-11607-1" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ISO 11607-1</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Packaging for terminally sterilized medical devices - Part 1</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="iso-11607-2" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ISO 11607-2</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Packaging for terminally sterilized medical devices - Part 2</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="astm-d4169" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ASTM D4169</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Performance Testing of Shipping Containers</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="ista-3a" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ISTA 3A</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Packaged-Products for Parcel Delivery System</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="astm-f88" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ASTM F88</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Seal Strength of Flexible Barrier Materials</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="astm-f1886" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ASTM F1886</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Determining Package Integrity</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="astm-f3039" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ASTM F3039</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Detecting Leaks in Nonporous Packaging</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="astm-f1980" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ASTM F1980</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Accelerated Aging of Sterile Barrier Systems</div>
+                                </div>
+                            </label>
+                            
+                            <label style="display: flex; align-items: start; gap: 0.75rem; padding: 1rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer;">
+                                <input type="checkbox" name="standards" value="astm-d4332" style="margin-top: 0.25rem;">
+                                <div>
+                                    <div style="font-weight: 600; margin-bottom: 0.25rem;">ASTM D4332</div>
+                                    <div style="font-size: 0.8125rem; color: var(--text-secondary);">Conditioning Containers, Packages</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Scope Definition -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">🎯 Scope Definition</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">
+                            Define the scope of this document (100% accuracy required)
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        <div class="rich-editor">
+                            <div class="editor-toolbar">
+                                <button class="editor-btn" onclick="formatText('bold')"><strong>B</strong></button>
+                                <button class="editor-btn" onclick="formatText('italic')"><em>I</em></button>
+                                <button class="editor-btn" onclick="formatText('underline')"><u>U</u></button>
+                                <button class="editor-btn" onclick="formatText('insertUnorderedList')">• Bullet List</button>
+                                <button class="editor-btn" onclick="formatText('insertOrderedList')">1. Numbered List</button>
+                            </div>
+                            <div class="editor-content" contenteditable="true" id="scopeEditor" data-placeholder="Define the scope of this document..."></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Direction -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">💬 Additional Direction</h3>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Provide any additional guidance or specific requirements for the AI</p>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" rows="6" id="additionalDirection" placeholder="Enter any additional direction, special requirements, or context that will help the AI generate a more accurate document..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="navigation-buttons">
+                    <button class="btn btn-outline" onclick="history.back()">← Back</button>
+                    <button class="btn btn-primary btn-lg" onclick="window.location.href='pe-06-generation.html'">Generate Document →</button>
+                </div>
+            </div>
+            
+            <!-- Interactive Chat Mode -->
+            <div class="config-view" id="interactiveMode">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <div class="chat-header-left">
+                            <div class="ai-avatar">🤖</div>
+                            <div>
+                                <div style="font-weight: 600;">AI Configuration Assistant</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">I'll guide you through each requirement</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="switchBackToRegular()">Switch to Regular Mode</button>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                <strong>Welcome! I'll help you configure your document step by step.</strong>
+                                <p style="margin-top: 0.5rem;">First, what type of testing is this document for?</p>
+                                <div class="example-inputs">
+                                    <strong>Options:</strong>
+                                    • Shipping Study / Design Verification<br>
+                                    • Stability Study / Aging<br>
+                                    • Process Validation<br>
+                                    • DOE / TMV / Memo
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <button class="btn-icon" title="Attach file" onclick="alert('File attachment coming soon!')">📎</button>
+                        <input type="text" id="chatInput" placeholder="Type your answer..." onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button class="btn-send" onclick="sendMessage()" id="sendBtn">➤</button>
+                    </div>
+                </div>
+                
+                <div class="navigation-buttons" style="margin-top: 2rem;">
+                    <button class="btn btn-outline" onclick="history.back()">← Back</button>
+                    <button class="btn btn-primary btn-lg" onclick="window.location.href='pe-06-generation.html'">Complete & Generate →</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        let currentMode = 'regular';
+        let chatStep = 0;
+        
+        const chatQuestions = [
+            {
+                question: "Great! Now, what <strong>packaging system</strong> are you working with?",
+                examples: ["Tray", "Pouch", "Tube", "Vial", "Syringe", "Blister Pack", "Other"]
+            },
+            {
+                question: "Perfect! Is this a <strong>single or double</strong> sterile barrier system?",
+                examples: ["Single", "Double"]
+            },
+            {
+                question: "Which <strong>product line</strong> does this belong to?",
+                examples: ["Product Line A", "Product Line B", "Product Line C"]
+            },
+            {
+                question: "What <strong>external standards</strong> apply? (ISO, ASTM, ISTA)",
+                examples: ["ISO 11607-1, ISO 11607-2", "ASTM D4169, ISTA 3A", "ASTM F88, F1886, F3039"]
+            },
+            {
+                question: "Please define the <strong>scope</strong> of your document.",
+                examples: ["This protocol evaluates packaging integrity for Product XYZ", "Validation of sterilization packaging system per ISO 11607"]
+            },
+            {
+                question: "Any <strong>additional direction</strong> or special requirements?",
+                examples: ["Include customer-specific requirements", "Focus on accelerated aging", "Use standard test parameters"]
+            }
+        ];
+        
+        function selectMode(mode) {
+            currentMode = mode;
+            document.getElementById('modeSelector').classList.add('hidden');
+            document.querySelectorAll('.config-view').forEach(view => view.classList.remove('active'));
+            document.getElementById(mode + 'Mode').classList.add('active');
+        }
+        
+        function switchBackToRegular() {
+            document.getElementById('modeSelector').classList.remove('hidden');
+            document.querySelectorAll('.mode-card').forEach(card => card.classList.remove('active'));
+            document.querySelector('.mode-card:first-child').classList.add('active');
+            document.querySelectorAll('.config-view').forEach(view => view.classList.remove('active'));
+            document.getElementById('regularMode').classList.add('active');
+            currentMode = 'regular';
+            chatStep = 0;
+        }
+        
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('scopeEditor').focus();
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const chatMessages = document.getElementById('chatMessages');
+            
+            chatMessages.innerHTML += `
+                <div class="message user">
+                    <div class="message-avatar">👤</div>
+                    <div class="message-content">${message}</div>
+                </div>
+            `;
+            
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            chatMessages.innerHTML += `
+                <div class="message ai" id="typing">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.getElementById('typing').remove();
+                
+                if (chatStep < chatQuestions.length) {
+                    const q = chatQuestions[chatStep];
+                    let examplesHtml = '';
+                    if (q.examples) {
+                        examplesHtml = `
+                            <div class="example-inputs">
+                                <strong>Options:</strong><br>
+                                ${q.examples.map(ex => '• ' + ex).join('<br>')}
+                            </div>
+                        `;
+                    }
+                    
+                    chatMessages.innerHTML += `
+                        <div class="message ai">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                ${q.question}
+                                ${examplesHtml}
+                            </div>
+                        </div>
+                    `;
+                    chatStep++;
+                } else {
+                    chatMessages.innerHTML += `
+                        <div class="message ai">
+                            <div class="message-avatar">🤖</div>
+                            <div class="message-content">
+                                <strong>🎉 Perfect! I have all the information needed.</strong>
+                                <p style="margin-top: 0.5rem;">Your document configuration is complete. Click <strong>"Complete & Generate"</strong> when you're ready!</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

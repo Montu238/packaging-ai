@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Status - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .status-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+        }
+        
+        .document-info-card {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .doc-main-info h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .doc-meta {
+            display: flex;
+            gap: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .doc-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-badge-large {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .status-badge-large.draft {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary-color);
+        }
+        
+        .timeline-section {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 3rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 1.125rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--success-color), var(--border-color));
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+        
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -2.375rem;
+            top: 0.25rem;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background-color: var(--bg-primary);
+            border: 3px solid var(--success-color);
+        }
+        
+        .timeline-item.pending .timeline-marker {
+            border-color: var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+        
+        .timeline-item.current .timeline-marker {
+            border-color: var(--primary-color);
+            animation: pulse-border 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-border {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(37, 99, 235, 0);
+            }
+        }
+        
+        .timeline-content {
+            background-color: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-content:hover {
+            background-color: var(--bg-tertiary);
+        }
+        
+        .timeline-item.pending .timeline-content {
+            opacity: 0.6;
+        }
+        
+        .timeline-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .timeline-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.8125rem;
+            color: var(--text-light);
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .actions-section {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .actions-header {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .action-buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .history-section {
+            background-color: var(--bg-primary);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+        }
+        
+        .history-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-light);
+            transition: all 0.2s ease;
+        }
+        
+        .history-item:hover {
+            background-color: var(--bg-secondary);
+            padding-left: 1rem;
+            margin-left: -1rem;
+            padding-right: 1rem;
+            margin-right: -1rem;
+            border-radius: 8px;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+        
+        .history-content {
+            flex: 1;
+        }
+        
+        .history-action {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .history-details {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+        
+        .history-time {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+        
+        @media (max-width: 768px) {
+            .document-info-card {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .doc-meta {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Document Status</h1>
+                <p class="page-subtitle">Track your document through its lifecycle</p>
+            </div>
+            
+            <div class="status-container">
+                <!-- Document Info Card -->
+                <div class="document-info-card">
+                    <div class="doc-main-info">
+                        <h2>Design Verification Protocol - Product XYZ</h2>
+                        <div class="doc-meta">
+                            <div class="doc-meta-item">
+                                <span>📋</span>
+                                <span>Protocol</span>
+                            </div>
+                            <div class="doc-meta-item">
+                                <span>🏢</span>
+                                <span>ABC Medical Devices</span>
+                            </div>
+                            <div class="doc-meta-item">
+                                <span>👤</span>
+                                <span>John Engineer</span>
+                            </div>
+                            <div class="doc-meta-item">
+                                <span>📅</span>
+                                <span>Created: Jan 20, 2025</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="status-badge-large draft">📝 Draft</span>
+                    </div>
+                </div>
+                
+                <!-- Workflow Timeline -->
+                <div class="timeline-section">
+                    <div class="timeline-header">Document Lifecycle</div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker">✓</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">
+                                    Document Created
+                                    <span class="badge badge-success">Complete</span>
+                                </div>
+                                <div class="timeline-description">
+                                    Document generated using AI with Design Verification Protocol template for ABC Medical
+                                </div>
+                                <div class="timeline-meta">
+                                    <span>👤 John Engineer</span>
+                                    <span>📅 Jan 20, 2025, 10:30 AM</span>
+                                    <span>⏱️ Duration: 3 min</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item current">
+                            <div class="timeline-marker">📝</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">
+                                    Draft / Review Phase
+                                    <span class="badge badge-primary">Current</span>
+                                </div>
+                                <div class="timeline-description">
+                                    Document is being reviewed and edited by the author
+                                </div>
+                                <div class="timeline-meta">
+                                    <span>👤 John Engineer</span>
+                                    <span>📅 In Progress</span>
+                                    <span>⚠️ 2 issues flagged for review</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item pending">
+                            <div class="timeline-marker">👥</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">
+                                    Peer Review
+                                    <span class="badge">Pending</span>
+                                </div>
+                                <div class="timeline-description">
+                                    Document will be reviewed by technical team members for accuracy and completeness
+                                </div>
+                                <div class="timeline-meta">
+                                    <span>👥 3 reviewers assigned</span>
+                                    <span>⏱️ Est. 3-5 days</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item pending">
+                            <div class="timeline-marker">🔄</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">
+                                    Revision
+                                    <span class="badge">Pending</span>
+                                </div>
+                                <div class="timeline-description">
+                                    Address feedback from peer reviewers and make necessary revisions
+                                </div>
+                                <div class="timeline-meta">
+                                    <span>⏱️ Est. 1-2 days</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item pending">
+                            <div class="timeline-marker">✅</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">
+                                    Final Approval
+                                    <span class="badge">Pending</span>
+                                </div>
+                                <div class="timeline-description">
+                                    Quality and compliance review by approver. All gates must pass.
+                                </div>
+                                <div class="timeline-meta">
+                                    <span>👤 Quality Manager</span>
+                                    <span>⏱️ Est. 2-3 days</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item pending">
+                            <div class="timeline-marker">📦</div>
+                            <div class="timeline-content">
+                                <div class="timeline-title">
+                                    Approved & Archived
+                                    <span class="badge">Pending</span>
+                                </div>
+                                <div class="timeline-description">
+                                    Document approved, signed, and archived with full audit trail
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="actions-section">
+                    <div class="actions-header">Quick Actions</div>
+                    <div class="action-buttons-grid">
+                        <button class="btn btn-primary" onclick="window.location.href='pe-07-review-edit.html'">
+                            ✏️ Continue Editing
+                        </button>
+                        <button class="btn btn-outline" onclick="submitForReview()">
+                            📤 Submit for Review
+                        </button>
+                        <button class="btn btn-outline" onclick="window.location.href='pe-11-export.html'">
+                            📥 Export Document
+                        </button>
+                        <button class="btn btn-outline" onclick="viewQualityReport()">
+                            📊 View Quality Report
+                        </button>
+                        <button class="btn btn-outline" onclick="viewTraceability()">
+                            🔗 View Traceability
+                        </button>
+                        <button class="btn btn-ghost" onclick="cloneDocument()">
+                            📋 Clone Document
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Activity History -->
+                <div class="history-section">
+                    <div class="timeline-header">Activity History</div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">💾</div>
+                        <div class="history-content">
+                            <div class="history-action">Document saved</div>
+                            <div class="history-details">Auto-save triggered - Version 1.3</div>
+                            <div class="history-time">5 minutes ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">✏️</div>
+                        <div class="history-content">
+                            <div class="history-action">Section edited</div>
+                            <div class="history-details">Applicable Standards section updated by John Engineer</div>
+                            <div class="history-time">15 minutes ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">👁️</div>
+                        <div class="history-content">
+                            <div class="history-action">Document viewed</div>
+                            <div class="history-details">Opened for review by John Engineer</div>
+                            <div class="history-time">1 hour ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">✨</div>
+                        <div class="history-content">
+                            <div class="history-action">Document generated</div>
+                            <div class="history-details">AI generated document from uploaded source materials</div>
+                            <div class="history-time">2 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">📂</div>
+                        <div class="history-content">
+                            <div class="history-action">Files uploaded</div>
+                            <div class="history-details">15 source files uploaded across 6 categories</div>
+                            <div class="history-time">3 hours ago</div>
+                        </div>
+                    </div>
+                    
+                    <div class="history-item">
+                        <div class="history-icon">📋</div>
+                        <div class="history-content">
+                            <div class="history-action">Document initiated</div>
+                            <div class="history-details">Design Verification Protocol created for ABC Medical Devices</div>
+                            <div class="history-time">3 hours ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2025 TechDocs AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+        if (!user.email) {
+            window.location.href = 'com-01-login.html';
+        }
+        
+        function submitForReview() {
+            if (confirm('Submit this document for peer review?\n\nThe document will be sent to 3 assigned reviewers.')) {
+                window.location.href = 'submission-confirmation.html';
+            }
+        }
+        
+        function viewQualityReport() {
+            alert('Quality Report\n\n' +
+                  '✅ Overall Score: 87%\n\n' +
+                  'Standards Compliance: 100%\n' +
+                  'Scope Accuracy: 100%\n' +
+                  'Content Quality: 82%\n' +
+                  'Traceability: 95%\n\n' +
+                  '⚠️ 2 issues flagged for review');
+        }
+        
+        function viewTraceability() {
+            alert('Traceability Matrix\n\n' +
+                  '✓ All requirements traced to source data\n' +
+                  '✓ Complete audit trail maintained\n' +
+                  '✓ 15 source documents linked\n' +
+                  '✓ All standards referenced correctly\n\n' +
+                  'Full traceability report available for export.');
+        }
+        
+        function cloneDocument() {
+            if (confirm('Clone this document?\n\nA copy will be created that you can modify independently.')) {
+                alert('✅ Document cloned successfully!\n\nNew document: "Design Verification Protocol - Product XYZ (Copy)"\n\nOpening in editor...');
+                setTimeout(() => {
+                    window.location.href = 'pe-07-review-edit.html';
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>

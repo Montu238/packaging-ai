@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Document Type - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .document-types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .doc-type-card {
+            background-color: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            position: relative;
+        }
+        
+        .doc-type-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .doc-type-card.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .doc-type-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .doc-type-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        
+        .doc-type-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+        
+        .selected-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .doc-type-card.selected .selected-badge {
+            display: flex;
+        }
+        
+        .project-info-banner {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .project-info-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .project-info-content {
+            flex: 1;
+        }
+        
+        .project-info-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        
+        .project-info-details {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            gap: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .document-types-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .navigation-buttons {
+                flex-direction: column-reverse;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="wizard-container">
+                <div class="wizard-steps">
+                    <div class="wizard-step active">
+                        <div class="wizard-step-number">1</div>
+                        <div class="wizard-step-label">Document Type</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">2</div>
+                        <div class="wizard-step-label">Template Selection</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">3</div>
+                        <div class="wizard-step-label">Upload Data</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">4</div>
+                        <div class="wizard-step-label">Configuration</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">5</div>
+                        <div class="wizard-step-label">Generate</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-header">
+                <h1 class="page-title">Create New Document</h1>
+                <p class="page-subtitle">Select the type of document you want to create</p>
+            </div>
+            
+            <div class="project-info-banner" id="projectBanner">
+                <div class="project-info-icon">📁</div>
+                <div class="project-info-content">
+                    <div class="project-info-title" id="projectName">Loading project...</div>
+                    <div class="project-info-details" id="projectDetails">Loading details...</div>
+                </div>
+            </div>
+            
+            <div class="document-types-grid">
+                <div class="doc-type-card" data-type="protocol">
+                    <div class="selected-badge">✓</div>
+                    <div class="doc-type-icon">📋</div>
+                    <div class="doc-type-title">Protocol</div>
+                    <div class="doc-type-description">
+                        Create detailed test protocols for validation studies, design verification, and process qualification
+                    </div>
+                </div>
+                
+                <div class="doc-type-card" data-type="report">
+                    <div class="selected-badge">✓</div>
+                    <div class="doc-type-icon">📊</div>
+                    <div class="doc-type-title">Report</div>
+                    <div class="doc-type-description">
+                        Generate comprehensive reports documenting test results, analysis, and conclusions
+                    </div>
+                </div>
+                
+                <div class="doc-type-card" data-type="memo">
+                    <div class="selected-badge">✓</div>
+                    <div class="doc-type-icon">📝</div>
+                    <div class="doc-type-title">Memo</div>
+                    <div class="doc-type-description">
+                        Create technical memos for design decisions, change notifications, or engineering clarifications
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <a href="pe-01-dashboard.html" class="btn btn-outline">← Cancel</a>
+                <button id="nextBtn" class="btn btn-primary btn-lg" disabled>
+                    Next: Template Selection →
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2025 TechDocs AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+        if (!user.email) {
+            window.location.href = 'com-01-login.html';
+        }
+        
+        // Load project information
+        const newProject = JSON.parse(sessionStorage.getItem('newProject') || 'null');
+        const existingProject = sessionStorage.getItem('existingProject');
+        
+        if (newProject) {
+            document.getElementById('projectName').textContent = newProject.name;
+            document.getElementById('projectDetails').textContent = `Customer: ${getCustomerName(newProject.customer)} • New Project`;
+        } else if (existingProject) {
+            const projectNames = {
+                'proj1': 'Product XYZ - ABC Medical',
+                'proj2': 'Package Validation - XYZ Pharma',
+                'proj3': 'Sterilization Study - DEF Biotech'
+            };
+            document.getElementById('projectName').textContent = projectNames[existingProject] || 'Existing Project';
+            document.getElementById('projectDetails').textContent = 'Using existing project configuration';
+        } else {
+            document.getElementById('projectName').textContent = 'Product XYZ Validation';
+            document.getElementById('projectDetails').textContent = 'Customer: ABC Medical Devices';
+        }
+        
+        function getCustomerName(code) {
+            const customers = {
+                'abc': 'ABC Medical Devices',
+                'xyz': 'XYZ Pharmaceuticals',
+                'def': 'DEF Biotech'
+            };
+            return customers[code] || code;
+        }
+        
+        let selectedType = null;
+        
+        // Handle document type selection
+        const typeCards = document.querySelectorAll('.doc-type-card');
+        typeCards.forEach(card => {
+            card.addEventListener('click', function() {
+                typeCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedType = this.dataset.type;
+                document.getElementById('nextBtn').disabled = false;
+            });
+        });
+        
+        // Handle next button click
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            if (selectedType) {
+                sessionStorage.setItem('docType', selectedType);
+                window.location.href = 'pe-03-template-selection.html';
+            }
+        });
+    </script>
+</body>
+</html>

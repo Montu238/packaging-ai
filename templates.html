@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Templates - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link active">Templates</a></li>
+                </ul>
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Document Templates</h1>
+                <p class="page-subtitle">Browse and manage customer-specific templates</p>
+            </div>
+            
+            <div class="filter-bar" style="margin-bottom: 2rem;">
+                <div class="search-box" style="flex: 1;">
+                    <input type="text" class="form-control" placeholder="🔍 Search templates..." id="searchTemplates">
+                </div>
+                <select class="form-control form-select" style="width: 200px;" id="filterCustomer">
+                    <option>All Customers</option>
+                    <option>ABC Medical</option>
+                    <option>XYZ Pharma</option>
+                    <option>DEF Biotech</option>
+                </select>
+                <select class="form-control form-select" style="width: 200px;" id="filterType">
+                    <option>All Types</option>
+                    <option>Protocol</option>
+                    <option>Report</option>
+                    <option>Validation</option>
+                </select>
+            </div>
+            
+            <div class="row" id="templatesGrid">
+                <!-- Templates will be loaded here -->
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2025 TechDocs AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        const templates = [
+            {id: 1, name: 'Design Verification Protocol', customer: 'ABC Medical', type: 'Protocol', version: 'v2.1', updated: 'Dec 15, 2024'},
+            {id: 2, name: 'Process Validation Report', customer: 'ABC Medical', type: 'Report', version: 'v1.8', updated: 'Nov 20, 2024'},
+            {id: 3, name: 'Test Method Validation', customer: 'XYZ Pharma', type: 'Validation', version: 'v3.0', updated: 'Jan 5, 2025'},
+            {id: 4, name: 'Stability Testing Protocol', customer: 'DEF Biotech', type: 'Protocol', version: 'v2.5', updated: 'Dec 28, 2024'},
+            {id: 5, name: 'Design of Experiments', customer: 'ABC Medical', type: 'Protocol', version: 'v1.9', updated: 'Jan 10, 2025'},
+            {id: 6, name: 'Package Validation Report', customer: 'XYZ Pharma', type: 'Report', version: 'v2.2', updated: 'Dec 5, 2024'}
+        ];
+        
+        function renderTemplates(filteredTemplates = templates) {
+            const grid = document.getElementById('templatesGrid');
+            grid.innerHTML = filteredTemplates.map(t => `
+                <div class="col-12 col-md-6 col-lg-4" style="margin-bottom: 1.5rem;">
+                    <div class="card" style="cursor: pointer;" onclick="window.location.href='pe-02-document-type.html'">
+                        <div class="card-header">
+                            <div class="card-title">${t.name}</div>
+                            <span class="badge badge-primary">${t.version}</span>
+                        </div>
+                        <div class="card-body">
+                            <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1rem;">
+                                ${t.customer} • ${t.type}
+                            </p>
+                            <div style="font-size: 0.8125rem; color: var(--text-light);">
+                                📅 Updated: ${t.updated}
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary btn-sm btn-block">Use Template</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function filterTemplates() {
+            const search = document.getElementById('searchTemplates').value.toLowerCase();
+            const customer = document.getElementById('filterCustomer').value;
+            const type = document.getElementById('filterType').value;
+            
+            const filtered = templates.filter(t => {
+                const matchSearch = t.name.toLowerCase().includes(search);
+                const matchCustomer = customer === 'All Customers' || t.customer === customer;
+                const matchType = type === 'All Types' || t.type === type;
+                return matchSearch && matchCustomer && matchType;
+            });
+            
+            renderTemplates(filtered);
+        }
+        
+        document.getElementById('searchTemplates').addEventListener('input', filterTemplates);
+        document.getElementById('filterCustomer').addEventListener('change', filterTemplates);
+        document.getElementById('filterType').addEventListener('change', filterTemplates);
+        
+        renderTemplates();
+    </script>
+</body>
+</html>

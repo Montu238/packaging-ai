@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Selection - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .template-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .templates-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .template-card {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+        
+        .template-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .template-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+        
+        .template-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+            color: var(--text-primary);
+        }
+        
+        .template-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+        
+        .template-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        .preview-panel {
+            position: sticky;
+            top: 100px;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            height: fit-content;
+            max-height: calc(100vh - 150px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-light);
+            font-weight: 600;
+            background: var(--bg-secondary);
+        }
+        
+        .preview-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .preview-placeholder {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+        
+        .preview-document {
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        
+        .preview-document h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+        
+        .preview-document h4 {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .preview-document p {
+            margin-bottom: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .preview-document ul {
+            margin-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .preview-document li {
+            margin-bottom: 0.25rem;
+            color: var(--text-secondary);
+        }
+        
+        .blank-option {
+            border-style: dashed;
+        }
+        
+        @media (max-width: 1024px) {
+            .template-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .preview-panel {
+                position: relative;
+                top: 0;
+                max-height: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="wizard-container">
+                <div class="wizard-steps">
+                    <div class="wizard-step completed">
+                        <div class="wizard-step-number">✓</div>
+                        <div class="wizard-step-label">Document Type</div>
+                    </div>
+                    <div class="wizard-step active">
+                        <div class="wizard-step-number">2</div>
+                        <div class="wizard-step-label">Template Selection</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">3</div>
+                        <div class="wizard-step-label">Upload Data</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">4</div>
+                        <div class="wizard-step-label">Configuration</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">5</div>
+                        <div class="wizard-step-label">Generate</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-header">
+                <h1 class="page-title">Select Template</h1>
+                <p class="page-subtitle">Choose a template or start with a blank document</p>
+            </div>
+            
+            <div class="template-layout">
+                <div class="templates-list">
+                    <div class="template-card blank-option" data-template="blank">
+                        <div class="template-header">
+                            <div class="template-title">📄 Blank Document</div>
+                            <span class="badge badge-info">Start Fresh</span>
+                        </div>
+                        <div class="template-description">
+                            Start with a blank document and build from scratch using AI assistance
+                        </div>
+                    </div>
+                    
+                    <div class="template-card" data-template="standard-v2">
+                        <div class="template-header">
+                            <div class="template-title">Standard Template v2.1</div>
+                            <span class="badge badge-success">Recommended</span>
+                        </div>
+                        <div class="template-meta">
+                            <span>📋 42 pages</span>
+                            <span>📅 Updated Dec 2024</span>
+                            <span>🏷️ ISO 11607-1</span>
+                        </div>
+                        <div class="template-description">
+                            Comprehensive template following ISO 11607-1 requirements with all standard sections
+                        </div>
+                    </div>
+                    
+                    <div class="template-card" data-template="enhanced-v1">
+                        <div class="template-header">
+                            <div class="template-title">Enhanced Template v1.9</div>
+                            <span class="badge badge-primary">Popular</span>
+                        </div>
+                        <div class="template-meta">
+                            <span>📋 38 pages</span>
+                            <span>📅 Updated Jan 2025</span>
+                            <span>🏷️ ISO 11607-1/2</span>
+                        </div>
+                        <div class="template-description">
+                            Enhanced template with additional risk analysis sections and detailed test procedures
+                        </div>
+                    </div>
+                    
+                    <div class="template-card" data-template="compact-v3">
+                        <div class="template-header">
+                            <div class="template-title">Compact Template v3.0</div>
+                            <span class="badge badge-primary">Fast</span>
+                        </div>
+                        <div class="template-meta">
+                            <span>📋 28 pages</span>
+                            <span>📅 Updated Nov 2024</span>
+                            <span>🏷️ ISO 11607-1</span>
+                        </div>
+                        <div class="template-description">
+                            Streamlined template for faster documentation with essential sections only
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="preview-panel">
+                    <div class="preview-header">Template Preview</div>
+                    <div class="preview-content" id="previewContent">
+                        <div class="preview-placeholder">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+                            <p>Select a template to preview its structure</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="navigation-buttons">
+                <button class="btn btn-outline" onclick="history.back()">← Back</button>
+                <button id="nextBtn" class="btn btn-primary btn-lg" disabled>Next: Upload Data →</button>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2025 TechDocs AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+        if (!user.email) window.location.href = 'com-01-login.html';
+        
+        const templatePreviews = {
+            'blank': `
+                <div class="preview-document">
+                    <h3>Blank Document</h3>
+                    <p>Start with a clean slate. AI will help you build your document structure based on your requirements and uploaded data.</p>
+                    <h4>What you'll get:</h4>
+                    <ul>
+                        <li>AI-generated sections based on your inputs</li>
+                        <li>Automatic standards compliance</li>
+                        <li>Smart content suggestions</li>
+                        <li>Complete traceability</li>
+                    </ul>
+                </div>
+            `,
+            'standard-v2': `
+                <div class="preview-document">
+                    <h3>1. Purpose and Scope</h3>
+                    <p>This section establishes the overall objectives and boundaries of the validation study...</p>
+                    
+                    <h3>2. Applicable Standards</h3>
+                    <ul>
+                        <li>ISO 11607-1:2019 - Packaging for terminally sterilized medical devices</li>
+                        <li>ASTM F88 - Standard Test Method for Seal Strength</li>
+                        <li>ASTM F1929 - Standard Test Method for Detecting Seal Leaks</li>
+                    </ul>
+                    
+                    <h3>3. Equipment and Materials</h3>
+                    <p>Test equipment shall be calibrated and qualified per documented procedures...</p>
+                    
+                    <h3>4. Test Methods</h3>
+                    <h4>4.1 Seal Strength Testing</h4>
+                    <p>Seal strength evaluated per ASTM F88 using tensile testing at specified pull rates...</p>
+                    
+                    <h4>4.2 Package Integrity Testing</h4>
+                    <p>Package integrity assessed using dye penetration per ASTM F1929...</p>
+                    
+                    <h3>5. Acceptance Criteria</h3>
+                    <p>All test results shall meet or exceed the following criteria...</p>
+                    
+                    <h3>6. Traceability Matrix</h3>
+                    <p>Complete mapping of requirements to test results and source data...</p>
+                </div>
+            `,
+            'enhanced-v1': `
+                <div class="preview-document">
+                    <h3>1. Executive Summary</h3>
+                    <p>High-level overview of validation objectives and key findings...</p>
+                    
+                    <h3>2. Purpose and Scope</h3>
+                    <p>Detailed description of validation study boundaries and objectives...</p>
+                    
+                    <h3>3. Risk Analysis</h3>
+                    <h4>3.1 Hazard Identification</h4>
+                    <p>Identification of potential failure modes and their impacts...</p>
+                    
+                    <h4>3.2 Risk Assessment</h4>
+                    <p>Severity and probability evaluation for identified risks...</p>
+                    
+                    <h3>4. Applicable Standards</h3>
+                    <p>Complete listing of ISO, ASTM, and ISTA standards...</p>
+                    
+                    <h3>5. Test Methods</h3>
+                    <h4>5.1 Physical Testing</h4>
+                    <p>Seal strength, burst testing, and dimensional verification...</p>
+                    
+                    <h4>5.2 Environmental Testing</h4>
+                    <p>Temperature, humidity, and accelerated aging protocols...</p>
+                    
+                    <h3>6. Statistical Analysis</h3>
+                    <p>Statistical methods used for data analysis and validation...</p>
+                </div>
+            `,
+            'compact-v3': `
+                <div class="preview-document">
+                    <h3>1. Purpose</h3>
+                    <p>Concise statement of validation objectives...</p>
+                    
+                    <h3>2. Standards</h3>
+                    <ul>
+                        <li>ISO 11607-1:2019</li>
+                        <li>ASTM F88, F1929</li>
+                    </ul>
+                    
+                    <h3>3. Test Setup</h3>
+                    <p>Equipment, materials, and sample preparation...</p>
+                    
+                    <h3>4. Test Procedures</h3>
+                    <p>Step-by-step test execution procedures...</p>
+                    
+                    <h3>5. Acceptance Criteria</h3>
+                    <p>Pass/fail criteria for each test parameter...</p>
+                    
+                    <h3>6. Results Summary</h3>
+                    <p>Tabulated results and conclusions...</p>
+                </div>
+            `
+        };
+        
+        let selectedTemplate = null;
+        const templateCards = document.querySelectorAll('.template-card');
+        const previewContent = document.getElementById('previewContent');
+        const nextBtn = document.getElementById('nextBtn');
+        
+        templateCards.forEach(card => {
+            card.addEventListener('click', function() {
+                templateCards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedTemplate = this.dataset.template;
+                
+                // Update preview
+                previewContent.innerHTML = templatePreviews[selectedTemplate];
+                
+                // Enable next button
+                nextBtn.disabled = false;
+            });
+        });
+        
+        nextBtn.addEventListener('click', function() {
+            if (selectedTemplate) {
+                sessionStorage.setItem('template', selectedTemplate);
+                window.location.href = 'pe-04-upload-data.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review & Edit Document - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .review-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .document-viewer {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        
+        .document-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .document-title-input {
+            font-size: 1.125rem;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            padding: 0.5rem;
+            flex: 1;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            background: var(--bg-primary);
+            flex-wrap: wrap;
+        }
+        
+        .toolbar-btn {
+            padding: 0.5rem 0.875rem;
+            font-size: 0.8125rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .toolbar-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--primary-color);
+        }
+        
+        .document-content {
+            padding: 2rem;
+            min-height: 600px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+        
+        .document-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-left: 3px solid transparent;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .document-section:hover {
+            background: var(--bg-secondary);
+            border-left-color: var(--primary-color);
+        }
+        
+        .document-section.flagged {
+            background: rgba(245, 158, 11, 0.05);
+            border-left-color: var(--warning-color);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .section-content {
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+        
+        .section-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .side-panel {
+            position: sticky;
+            top: 90px;
+            max-height: calc(100vh - 120px);
+        }
+        
+        .panel-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 0;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .panel-header {
+            padding: 1rem 1.25rem;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-light);
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+        
+        .panel-content {
+            padding: 1.25rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .issue-item {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .issue-item:hover {
+            background: var(--bg-tertiary);
+            transform: translateX(4px);
+        }
+        
+        .issue-type {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .issue-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        
+        @media (max-width: 1024px) {
+            .review-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .side-panel {
+                position: relative;
+                top: 0;
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container-fluid">
+            <div class="page-header">
+                <h1 class="page-title">Review & Edit Document</h1>
+                <p class="page-subtitle">Review AI-generated content and make necessary edits</p>
+            </div>
+            
+            <div class="review-layout">
+                <div class="document-viewer">
+                    <div class="document-header">
+                        <input type="text" class="document-title-input" value="Design Verification Protocol - Product XYZ">
+                        <span class="badge badge-primary">Draft</span>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <button class="toolbar-btn" onclick="saveDocument()">💾 Save</button>
+                        <button class="toolbar-btn" onclick="undoEdit()">↩️ Undo</button>
+                        <button class="toolbar-btn" onclick="redoEdit()">↪️ Redo</button>
+                        <button class="toolbar-btn" onclick="findInDocument()">🔍 Find</button>
+                        <button class="toolbar-btn" onclick="toggleEditMode()">📝 Edit</button>
+                        <button class="toolbar-btn" onclick="togglePreview()">👁️ Preview</button>
+                    </div>
+                    
+                    <div class="document-content">
+                        <div class="document-section">
+                            <div class="section-header">
+                                <div class="section-title">1. Purpose and Scope</div>
+                            </div>
+                            <div class="section-content">
+                                <p>This Design Verification Protocol establishes the requirements and test methods for evaluating the packaging system of Product XYZ. The scope includes assessment of packaging integrity, seal strength, and sterile barrier maintenance throughout the product shelf life per ISO 11607-1.</p>
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-ghost btn-sm" onclick="editSection(this)">✏️ Edit</button>
+                                <button class="btn btn-ghost btn-sm" onclick="regenerateSection(this)">🔄 Regenerate</button>
+                            </div>
+                        </div>
+                        
+                        <div class="document-section flagged">
+                            <div class="section-header">
+                                <div class="section-title">2. Applicable Standards</div>
+                            </div>
+                            <div class="section-content">
+                                <p><strong>ISO 11607-1:2019</strong> - Packaging for terminally sterilized medical devices</p>
+                                <p><strong>ASTM F88</strong> - Standard Test Method for Seal Strength</p>
+                                <p><strong>ASTM F1929</strong> - Standard Test Method for Detecting Seal Leaks</p>
+                            </div>
+                            <div class="alert alert-warning" style="margin-top: 1rem; font-size: 0.875rem;">
+                                <strong>⚠️ Review Required:</strong> Please verify customer-specific standards are included.
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-primary btn-sm" onclick="editSection(this)">✏️ Edit Standards</button>
+                                <button class="btn btn-ghost btn-sm" onclick="regenerateSection(this)">🔄 Regenerate</button>
+                            </div>
+                        </div>
+                        
+                        <div class="document-section">
+                            <div class="section-header">
+                                <div class="section-title">3. Test Samples</div>
+                            </div>
+                            <div class="section-content">
+                                <p><strong>Sample Size:</strong> n=30 per test condition</p>
+                                <p><strong>Sample Description:</strong> Fully assembled packaging systems containing Product XYZ</p>
+                                <p><strong>Conditioning:</strong> Per ASTM D4332 at 23±2°C and 50±5% RH for minimum 24 hours</p>
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-ghost btn-sm" onclick="editSection(this)">✏️ Edit</button>
+                                <button class="btn btn-ghost btn-sm" onclick="regenerateSection(this)">🔄 Regenerate</button>
+                            </div>
+                        </div>
+                        
+                        <div class="document-section">
+                            <div class="section-header">
+                                <div class="section-title">4. Test Methods</div>
+                            </div>
+                            <div class="section-content">
+                                <h4>4.1 Seal Strength Testing</h4>
+                                <p>Seal strength evaluated per ASTM F88 using tensile testing at 12 inches per minute.</p>
+                                <h4>4.2 Seal Integrity Testing</h4>
+                                <p>Package integrity assessed using dye penetration per ASTM F1929.</p>
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-ghost btn-sm" onclick="editSection(this)">✏️ Edit</button>
+                                <button class="btn btn-ghost btn-sm" onclick="addMethod()">➕ Add Method</button>
+                            </div>
+                        </div>
+                        
+                        <div class="document-section">
+                            <div class="section-header">
+                                <div class="section-title">5. Acceptance Criteria</div>
+                            </div>
+                            <div class="section-content">
+                                <p><strong>Seal Strength:</strong> Minimum 1.5 lb/inch, no failures</p>
+                                <p><strong>Seal Integrity:</strong> No dye penetration in 100% of samples</p>
+                                <p><strong>Package Integrity:</strong> No visual defects compromising sterile barrier</p>
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-ghost btn-sm" onclick="editSection(this)">✏️ Edit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="side-panel">
+                    <div class="panel-card">
+                        <div class="panel-header">🚩 Flagged Issues (2)</div>
+                        <div class="panel-content">
+                            <div class="issue-item" onclick="scrollToSection('.flagged')">
+                                <div class="issue-type" style="color: var(--warning-color);">⚠️ Missing Data</div>
+                                <div class="issue-description">Customer-specific standards may be missing from section 2</div>
+                            </div>
+                            <div class="issue-item">
+                                <div class="issue-type" style="color: var(--info-color);">ℹ️ Suggestion</div>
+                                <div class="issue-description">Consider adding product background information</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel-card">
+                        <div class="panel-header">Actions</div>
+                        <div style="padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                            <button class="btn btn-outline btn-block" onclick="saveDocument()">💾 Save Draft</button>
+                            <button class="btn btn-primary btn-block" onclick="submitForReview()">
+                                📤 Submit for Review
+                            </button>
+                            <button class="btn btn-outline btn-block" onclick="window.location.href='pe-11-export.html'">
+                                📥 Export Document
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+        if (!user.email) window.location.href = 'com-01-login.html';
+        
+        function saveDocument() {
+            // Show save animation
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '✅ Saved';
+            btn.style.background = 'var(--success-color)';
+            btn.style.color = 'white';
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+                btn.style.color = '';
+            }, 2000);
+        }
+        
+        function editSection(button) {
+            const section = button.closest('.document-section');
+            const content = section.querySelector('.section-content');
+            
+            if (content.contentEditable === 'true') {
+                // Save edits
+                content.contentEditable = 'false';
+                button.innerHTML = '✏️ Edit';
+                section.classList.remove('editing');
+                saveDocument();
+            } else {
+                // Enable editing
+                content.contentEditable = 'true';
+                content.focus();
+                button.innerHTML = '✅ Save';
+                section.classList.add('editing');
+            }
+        }
+        
+        function regenerateSection(button) {
+            const section = button.closest('.document-section');
+            const content = section.querySelector('.section-content');
+            
+            // Show loading state
+            const originalContent = content.innerHTML;
+            content.innerHTML = '<p style="text-align: center; color: var(--text-light);">🔄 Regenerating section...</p>';
+            
+            // Simulate regeneration
+            setTimeout(() => {
+                content.innerHTML = originalContent;
+                alert('Section regenerated successfully!');
+            }, 2000);
+        }
+        
+        function addMethod() {
+            alert('Add new test method functionality coming soon!');
+        }
+        
+        function undoEdit() {
+            document.execCommand('undo');
+        }
+        
+        function redoEdit() {
+            document.execCommand('redo');
+        }
+        
+        function findInDocument() {
+            const searchTerm = prompt('Enter text to find:');
+            if (searchTerm) {
+                window.find(searchTerm);
+            }
+        }
+        
+        function toggleEditMode() {
+            const sections = document.querySelectorAll('.section-content');
+            const isEditing = sections[0].contentEditable === 'true';
+            
+            sections.forEach(section => {
+                section.contentEditable = !isEditing;
+            });
+            
+            alert(isEditing ? 'Edit mode disabled' : 'Edit mode enabled - click any section to edit');
+        }
+        
+        function togglePreview() {
+            alert('Preview mode coming soon!');
+        }
+        
+        function scrollToSection(selector) {
+            const section = document.querySelector(selector);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                section.style.animation = 'highlight 2s ease';
+            }
+        }
+        
+        function submitForReview() {
+            if (confirm('Are you sure you want to submit this document for peer review?')) {
+                window.location.href = 'submission-confirmation.html';
+            }
+        }
+        
+        // Add highlight animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes highlight {
+                0%, 100% { background: transparent; }
+                50% { background: rgba(37, 99, 235, 0.1); }
+            }
+            .editing .section-content {
+                background: rgba(37, 99, 235, 0.05);
+                border: 2px dashed var(--primary-color);
+                border-radius: 6px;
+                padding: 1rem;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Documents - TechDocs AI</title>
+    <link rel="stylesheet" href="styles/common.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>TechDocs AI</span>
+                </a>
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="my-documents.html" class="nav-link active">My Documents</a></li>
+                    <li><a href="templates.html" class="nav-link">Templates</a></li>
+                </ul>
+                <div class="user-menu">
+                    <div class="notification-bell">🔔<span class="notification-badge">3</span></div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">My Documents</h1>
+                <p class="page-subtitle">Manage all your technical documentation</p>
+            </div>
+            
+            <div class="filter-bar" style="margin-bottom: 2rem;">
+                <div class="search-box" style="flex: 1;">
+                    <input type="text" class="form-control" placeholder="🔍 Search documents..." id="searchDocs">
+                </div>
+                <select class="form-control form-select" style="width: 200px;" id="filterStatus">
+                    <option>All Status</option>
+                    <option>Draft</option>
+                    <option>Under Review</option>
+                    <option>Approved</option>
+                </select>
+                <select class="form-control form-select" style="width: 200px;" id="filterDocType">
+                    <option>All Types</option>
+                    <option>Protocol</option>
+                    <option>Report</option>
+                    <option>Memo</option>
+                </select>
+            </div>
+            
+            <div class="card">
+                <div class="card-body p-0" id="documentsTable">
+                    <!-- Documents will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2025 TechDocs AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        const documents = [
+            {id: 1, title: 'Design Verification Protocol - Product XYZ', status: 'Under Review', type: 'Protocol', customer: 'ABC Medical', modified: '2 hours ago'},
+            {id: 2, title: 'Stability Testing Protocol - Product ABC', status: 'Draft', type: 'Protocol', customer: 'XYZ Pharma', modified: '1 day ago'},
+            {id: 3, title: 'Process Validation Report - Sterilization', status: 'Approved', type: 'Report', customer: 'DEF Biotech', modified: '3 days ago'},
+            {id: 4, title: 'Test Method Validation - Seal Strength', status: 'Under Review', type: 'Protocol', customer: 'ABC Medical', modified: '5 days ago'},
+            {id: 5, title: 'Design of Experiments - Package Optimization', status: 'Approved', type: 'Protocol', customer: 'XYZ Pharma', modified: '1 week ago'},
+            {id: 6, title: 'Technical Memo - Material Change', status: 'Draft', type: 'Memo', customer: 'DEF Biotech', modified: '2 weeks ago'}
+        ];
+        
+        function getStatusBadge(status) {
+            const badges = {
+                'Draft': 'badge-primary',
+                'Under Review': 'badge-warning',
+                'Approved': 'badge-success'
+            };
+            return `<span class="badge ${badges[status]}">${status}</span>`;
+        }
+        
+        function renderDocuments(filteredDocs = documents) {
+            const table = document.getElementById('documentsTable');
+            table.innerHTML = filteredDocs.map(doc => `
+                <div class="document-item" style="display: flex; align-items: center; padding: 1rem; border-bottom: 1px solid var(--border-light);">
+                    <div class="document-icon" style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-right: 1rem;">
+                        📄
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 0.25rem;">${doc.title}</div>
+                        <div style="font-size: 0.8125rem; color: var(--text-secondary);">
+                            ${getStatusBadge(doc.status)} • ${doc.customer} • Modified ${doc.modified}
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-outline btn-sm" onclick="window.location.href='pe-07-review-edit.html'">View</button>
+                        <button class="btn btn-primary btn-sm" onclick="window.location.href='pe-07-review-edit.html'">Edit</button>
+                        <button class="btn btn-ghost btn-sm" onclick="window.location.href='pe-11-export.html'">Export</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function filterDocuments() {
+            const search = document.getElementById('searchDocs').value.toLowerCase();
+            const status = document.getElementById('filterStatus').value;
+            const type = document.getElementById('filterDocType').value;
+            
+            const filtered = documents.filter(doc => {
+                const matchSearch = doc.title.toLowerCase().includes(search);
+                const matchStatus = status === 'All Status' || doc.status === status;
+                const matchType = type === 'All Types' || doc.type === type;
+                return matchSearch && matchStatus && matchType;
+            });
+            
+            renderDocuments(filtered);
+        }
+        
+        document.getElementById('searchDocs').addEventListener('input', filterDocuments);
+        document.getElementById('filterStatus').addEventListener('change', filterDocuments);
+        document.getElementById('filterDocType').addEventListener('change', filterDocuments);
+        
+        renderDocuments();
+    </script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Input Data - Tech Doc Automation</title>
+    <link rel="stylesheet" href="styles/common.css">
+    <style>
+        .upload-section {
+            margin-top: 2rem;
+        }
+        
+        .drop-zone {
+            border: 3px dashed var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 3rem 2rem;
+            text-align: center;
+            background-color: var(--bg-primary);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+        
+        .drop-zone.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(37, 99, 235, 0.05);
+        }
+        
+        .drop-zone-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .drop-zone-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .drop-zone-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .supported-formats {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .format-badge {
+            background-color: var(--bg-secondary);
+            padding: 0.375rem 0.875rem;
+            border-radius: var(--border-radius-sm);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .uploaded-files {
+            margin-top: 2rem;
+        }
+        
+        .file-category {
+            margin-bottom: 2rem;
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-light);
+        }
+        
+        .category-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .category-count {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .file-item {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius-sm);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+        
+        .file-meta {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .file-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-icon {
+            font-size: 1.25rem;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        
+        .category-selector {
+            margin-bottom: 1rem;
+        }
+        
+        .empty-category {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+        
+        @media (max-width: 768px) {
+            .drop-zone {
+                padding: 2rem 1rem;
+            }
+            
+            .supported-formats {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .file-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .file-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="pe-01-dashboard.html" class="logo">
+                    <div class="logo-icon">TD</div>
+                    <span>Tech Docs</span>
+                </a>
+                
+                <ul class="nav-menu">
+                    <li><a href="pe-01-dashboard.html" class="nav-link">Dashboard</a></li>
+                    <li><a href="#" class="nav-link">My Documents</a></li>
+                    <li><a href="#" class="nav-link">Templates</a></li>
+                </ul>
+                
+                <div class="user-menu">
+                    <div class="notification-bell">
+                        🔔
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <div class="user-avatar">JE</div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Wizard Steps -->
+            <div class="wizard-container">
+                <div class="wizard-steps">
+                    <div class="wizard-step completed">
+                        <div class="wizard-step-number">✓</div>
+                        <div class="wizard-step-label">Document Type</div>
+                    </div>
+                    <div class="wizard-step completed">
+                        <div class="wizard-step-number">✓</div>
+                        <div class="wizard-step-label">Template Selection</div>
+                    </div>
+                    <div class="wizard-step active">
+                        <div class="wizard-step-number">3</div>
+                        <div class="wizard-step-label">Upload Data</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">4</div>
+                        <div class="wizard-step-label">Configuration</div>
+                    </div>
+                    <div class="wizard-step">
+                        <div class="wizard-step-number">5</div>
+                        <div class="wizard-step-label">Generate</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="page-header">
+                <h1 class="page-title">Upload Input Data</h1>
+                <p class="page-subtitle">Upload source materials and supporting documents</p>
+            </div>
+            
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <div class="alert alert-info">
+                    <strong>📌 Pro Tip:</strong> Upload all relevant source materials including specifications, datasheets, historical protocols, SOPs, drawings, and any scanned or handwritten documents. The AI will extract and process information from all uploaded files.
+                </div>
+                
+                <!-- Category Selector -->
+                <div class="category-selector">
+                    <label for="fileCategory" class="form-label">Assign files to category</label>
+                    <select id="fileCategory" class="form-control form-select">
+                        <option value="specs">Packaging Specifications</option>
+                        <option value="datasheets">Material Datasheets</option>
+                        <option value="guidelines">Regulatory Guidelines</option>
+                        <option value="protocols">Historical Protocols/Reports</option>
+                        <option value="sops">SOPs / Work Instructions</option>
+                        <option value="drawings">Packaging Drawings</option>
+                        <option value="boms">Bills of Materials (BOMs)</option>
+                        <option value="risk">Risk Documentation</option>
+                        <option value="complaints">Complaint History</option>
+                        <option value="other">Other Documents</option>
+                    </select>
+                </div>
+                
+                <!-- Drop Zone -->
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-zone-icon">📁</div>
+                    <div class="drop-zone-title">Drag & Drop Files Here</div>
+                    <div class="drop-zone-subtitle">or click to browse</div>
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        Choose Files
+                    </button>
+                    <div class="supported-formats">
+                        <span class="format-badge">📄 PDF</span>
+                        <span class="format-badge">📝 Word (.docx)</span>
+                        <span class="format-badge">📊 Excel (.xlsx)</span>
+                        <span class="format-badge">🖼️ Images (JPG, PNG)</span>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" class="file-input" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+            </div>
+            
+            <!-- Uploaded Files by Category -->
+            <div class="uploaded-files" id="uploadedFiles">
+                <!-- Files will be added here dynamically -->
+            </div>
+            
+            <!-- Navigation -->
+            <div class="navigation-buttons" style="margin-top: 3rem;">
+                <a href="pe-03-template-selection.html" class="btn btn-outline">
+                    ← Back
+                </a>
+                <button id="nextBtn" class="btn btn-primary">
+                    Next: Configuration →
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p class="footer-text">&copy; 2025 Technical Documentation Automation. All rights reserved.</p>
+                <ul class="footer-links">
+                    <li><a href="#" class="footer-link">Help Center</a></li>
+                    <li><a href="#" class="footer-link">Documentation</a></li>
+                    <li><a href="#" class="footer-link">Contact Support</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Check if user is logged in and previous steps completed
+        const user = JSON.parse(sessionStorage.getItem('user') || '{}');
+        if (!user.email) {
+            window.location.href = 'com-01-login.html';
+        }
+        
+        const template = sessionStorage.getItem('template');
+        if (!template) {
+            window.location.href = 'pe-03-template-selection.html';
+        }
+        
+        // File storage
+        let uploadedFilesByCategory = {
+            specs: [],
+            datasheets: [],
+            guidelines: [],
+            protocols: [],
+            sops: [],
+            drawings: [],
+            boms: [],
+            risk: [],
+            complaints: [],
+            other: []
+        };
+        
+        const categoryNames = {
+            specs: 'Packaging Specifications',
+            datasheets: 'Material Datasheets',
+            guidelines: 'Regulatory Guidelines',
+            protocols: 'Historical Protocols/Reports',
+            sops: 'SOPs / Work Instructions',
+            drawings: 'Packaging Drawings',
+            boms: 'Bills of Materials',
+            risk: 'Risk Documentation',
+            complaints: 'Complaint History',
+            other: 'Other Documents'
+        };
+        
+        const categoryIcons = {
+            specs: '📋',
+            datasheets: '📊',
+            guidelines: '📖',
+            protocols: '📄',
+            sops: '📝',
+            drawings: '📐',
+            boms: '📦',
+            risk: '⚠️',
+            complaints: '📞',
+            other: '📁'
+        };
+        
+        // Drag and drop functionality
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        // Handle file upload
+        function handleFiles(files) {
+            const category = document.getElementById('fileCategory').value;
+            
+            Array.from(files).forEach(file => {
+                const fileObj = {
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    size: formatFileSize(file.size),
+                    type: getFileType(file.name),
+                    category: category,
+                    status: 'uploading',
+                    progress: 0
+                };
+                
+                uploadedFilesByCategory[category].push(fileObj);
+                
+                // Simulate upload progress
+                simulateUpload(fileObj);
+            });
+            
+            renderFiles();
+            fileInput.value = ''; // Reset input
+        }
+        
+        // Simulate file upload with progress
+        function simulateUpload(fileObj) {
+            const interval = setInterval(() => {
+                fileObj.progress += 10;
+                
+                if (fileObj.progress >= 100) {
+                    fileObj.status = 'success';
+                    clearInterval(interval);
+                }
+                
+                renderFiles();
+            }, 200);
+        }
+        
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        // Get file type icon
+        function getFileType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const types = {
+                pdf: '📄',
+                doc: '📝',
+                docx: '📝',
+                xls: '📊',
+                xlsx: '📊',
+                jpg: '🖼️',
+                jpeg: '🖼️',
+                png: '🖼️'
+            };
+            return types[ext] || '📁';
+        }
+        
+        // Render uploaded files
+        function renderFiles() {
+            const container = document.getElementById('uploadedFiles');
+            container.innerHTML = '';
+            
+            Object.keys(uploadedFilesByCategory).forEach(category => {
+                const files = uploadedFilesByCategory[category];
+                
+                if (files.length > 0) {
+                    const categoryDiv = document.createElement('div');
+                    categoryDiv.className = 'file-category';
+                    
+                    categoryDiv.innerHTML = `
+                        <div class="category-header">
+                            <div class="category-title">
+                                ${categoryIcons[category]} ${categoryNames[category]}
+                                <span class="category-count">${files.length}</span>
+                            </div>
+                        </div>
+                        <div class="file-list" id="category-${category}"></div>
+                    `;
+                    
+                    container.appendChild(categoryDiv);
+                    
+                    const fileList = document.getElementById(`category-${category}`);
+                    
+                    files.forEach(file => {
+                        const fileDiv = document.createElement('div');
+                        fileDiv.className = 'file-item';
+                        
+                        let statusHTML = '';
+                        if (file.status === 'uploading') {
+                            statusHTML = `
+                                <div class="file-status">
+                                    <span class="status-icon">⏳</span>
+                                    <span>Uploading...</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: ${file.progress}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (file.status === 'success') {
+                            statusHTML = `
+                                <div class="file-status">
+                                    <span class="status-icon">✅</span>
+                                    <span style="color: var(--success-color);">Ready</span>
+                                </div>
+                            `;
+                        }
+                        
+                        fileDiv.innerHTML = `
+                            <div class="file-icon">${file.type}</div>
+                            <div class="file-info">
+                                <div class="file-name">${file.name}</div>
+                                <div class="file-meta">
+                                    <span>${file.size}</span>
+                                    ${statusHTML}
+                                </div>
+                            </div>
+                            <div class="file-actions">
+                                <button class="btn btn-ghost btn-icon" onclick="removeFile('${category}', ${file.id})" title="Remove">
+                                    🗑️
+                                </button>
+                            </div>
+                        `;
+                        
+                        fileList.appendChild(fileDiv);
+                    });
+                }
+            });
+        }
+        
+        // Remove file
+        function removeFile(category, fileId) {
+            uploadedFilesByCategory[category] = uploadedFilesByCategory[category].filter(f => f.id !== fileId);
+            renderFiles();
+        }
+        
+        // Next button
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            // Store uploaded files info
+            sessionStorage.setItem('uploadedFiles', JSON.stringify(uploadedFilesByCategory));
+            window.location.href = 'pe-05-configuration.html';
+        });
+    </script>
+</body>
+</html>
